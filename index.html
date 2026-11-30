@@ -163,13 +163,14 @@ table.lines td.emo .chip{margin:0 4px 4px 0;white-space:nowrap}
 table.lines .none{color:var(--muted)}
 /* F-15 연별 감정 흐름 */
 .stanzas{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.stanzas li{display:grid;grid-template-columns:3em minmax(0,1fr) minmax(0,9.5em);align-items:center;gap:10px;font-size:13px}
+.stanzas li{display:grid;grid-template-columns:3em minmax(0,1fr) minmax(0,13em);align-items:center;gap:10px;font-size:13px}
 .stanzas .sn{font-weight:600;color:var(--ink-2);font-variant-numeric:tabular-nums}
 .stanzas .bar{display:flex;height:16px;border-radius:4px;overflow:hidden;background:var(--line);min-width:0}
 .stanzas .bar b{display:block;height:100%}
-.stanzas .dom{display:inline-flex;align-items:center;gap:6px;font-weight:600;min-width:0}
+.stanzas .dom{display:inline-flex;align-items:center;gap:6px;font-weight:600;min-width:0;flex-wrap:wrap}
 .stanzas .dom i{width:10px;height:10px;border-radius:3px;flex:none}
 .stanzas .none{color:var(--muted);font-weight:400}
+.stanzas .cnt{color:var(--muted);font-weight:400;font-size:12px;white-space:nowrap}
 .stanzas .detail{grid-column:2/-1;font-size:12px;color:var(--muted);margin-top:-6px;overflow-wrap:anywhere}
 @media (max-width:480px){.stanzas li{grid-template-columns:2.6em minmax(0,1fr)}.stanzas .dom{grid-column:2}}
 svg .pt .mlab{transition:opacity .12s}
@@ -892,17 +893,20 @@ function stanzaStats(p,a){
     const c=Array(EMO_N).fill(0);
     a.lines.slice(k,k+sz).forEach(l=>l.counts.forEach((x,i)=>c[i]+=x));k+=sz;
     const pv=pctList(c);const tot=sum(c);
-    return {no:j+1,counts:c,pct:pv,total:tot,dom:tot?topIdx(c)[0]:-1};
+    const mx=Math.max(...c);const tie=tot>0&&c.filter(x=>x===mx).length>1;
+    return {no:j+1,counts:c,pct:pv,total:tot,dom:tot?topIdx(c)[0]:-1,tie};
   });
 }
 function renderStanzas(p,a){
   const S=stanzaStats(p,a);
   $('stanzas').innerHTML=S.map(s=>{
-    if(!s.total)return `<li><span class="sn">${s.no}연</span><span class="bar" role="img" aria-label="${s.no}연 감지 없음"></span><span class="dom none">감지 없음</span></li>`;
+    const cnt=`<span class="cnt">(시어 ${s.total}개)</span>`;
+    if(!s.total)return `<li><span class="sn">${s.no}연</span><span class="bar" role="img" aria-label="${s.no}연 감지 없음"></span><span class="dom"><span class="none">감지 없음</span>${cnt}</span></li>`;
     const bar=s.pct.map((x,i)=>x?`<b style="width:${x}%;background:${EMOS[i].c}" title="${EMOS[i].name} ${x}%"></b>`:'').join('');
     const detail=s.pct.map((x,i)=>x?`${EMOS[i].name} ${x}%`:'').filter(Boolean).join(' · ');
     const d=EMOS[s.dom];
-    return `<li><span class="sn">${s.no}연</span><span class="bar" role="img" aria-label="${s.no}연 ${detail}">${bar}</span><span class="dom"><i style="background:${d.c}"></i>${d.name} ${s.pct[s.dom]}%</span><span class="detail">${detail}</span></li>`;
+    const dom=s.tie?'동률':`<i style="background:${d.c}"></i>${d.name} ${s.pct[s.dom]}%`;
+    return `<li><span class="sn">${s.no}연</span><span class="bar" role="img" aria-label="${s.no}연 ${detail}">${bar}</span><span class="dom">${dom}${cnt}</span><span class="detail">${detail}</span></li>`;
   }).join('');
 }
 function renderRadar(p,v,rec){
