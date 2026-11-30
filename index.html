@@ -10,11 +10,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Song+Myung&family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
 <style>
-/* Layout: 좌측 시 목록(서가) + 우측 분석 지면. 청자빛 한지 위에 쪽빛 먹. 감정 8색은 검증된 범주형 팔레트 순서대로. */
+/* Layout: 좌측 시 목록(서가) + 우측 분석 지면. 청자빛 한지 위에 쪽빛 먹. 감정 색은 스크립트의 EMOS[].color에서 가져온다. */
 :root{
   --bg:#ecf0ed; --surface:#f8faf8; --ink:#1b2326; --ink-2:#4c5854; --muted:#6f7b77;
   --line:#d3dbd6; --accent:#2c4a78; --accent-soft:#dfe6f1; --seq:#256abf;
-  --e1:#2a78d6; --e2:#eb6834; --e3:#1baf7a; --e4:#eda100; --e5:#e87ba4; --e6:#008300; --e7:#6250d6; --e8:#e34948;
   --f-display:"Song Myung","Gowun Batang",serif;
   --f-poem:"Gowun Batang","Batang","Noto Serif KR",serif;
   --f-ui:"IBM Plex Sans KR","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;
@@ -23,12 +22,10 @@
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#111614; --surface:#19201d; --ink:#e7ede9; --ink-2:#b9c4bf; --muted:#8f9b96;
   --line:#2c3632; --accent:#93b2e2; --accent-soft:#223047; --seq:#3987e5;
-  --e1:#3987e5; --e2:#d95926; --e3:#199e70; --e4:#c98500; --e5:#d55181; --e6:#008300; --e7:#9085e9; --e8:#e66767;
   color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#111614; --surface:#19201d; --ink:#e7ede9; --ink-2:#b9c4bf; --muted:#8f9b96;
   --line:#2c3632; --accent:#93b2e2; --accent-soft:#223047; --seq:#3987e5;
-  --e1:#3987e5; --e2:#d95926; --e3:#199e70; --e4:#c98500; --e5:#d55181; --e6:#008300; --e7:#9085e9; --e8:#e66767;
   color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -143,6 +140,13 @@ table.heat tr.sel td{box-shadow:inset 0 0 0 1.5px var(--accent)}
 table.heat thead i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
 #tip{position:fixed;z-index:20;pointer-events:none;background:var(--ink);color:var(--surface);font-size:12.5px;line-height:1.5;padding:8px 10px;border-radius:8px;max-width:280px;opacity:0;transition:opacity .12s}
 #tip.on{opacity:1}
+.bars .emo-name{cursor:help;text-decoration:underline dotted var(--muted);text-underline-offset:3px}
+.defs{margin-top:12px;font-size:13px;color:var(--ink-2)}
+.defs summary{cursor:pointer;color:var(--accent);font-weight:500}
+.defs dl{margin:8px 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px}
+.defs dt{display:inline-flex;align-items:center;gap:6px;font-weight:600;color:var(--ink);white-space:nowrap}
+.defs dt i{width:10px;height:10px;border-radius:3px;display:inline-block;flex:none}
+.defs dd{margin:0;line-height:1.5}
 #tip b{font-weight:600}
 footer{font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px;line-height:1.7}
 @media (max-width:980px){.hero,.grid2{grid-template-columns:minmax(0,1fr)}}
@@ -216,9 +220,10 @@ footer{font-size:12px;color:var(--muted);border-top:1px solid var(--line);paddin
 
       <section class="grid2">
         <div class="sheet">
-          <div class="sec-h"><h3>감정 프로필</h3><p>8대 정서, 비율(%)</p></div>
+          <div class="sec-h"><h3>감정 프로필</h3><p id="radarSub">감정 범주별 비율(%)</p></div>
           <div id="radar"></div>
           <div class="legend" id="radarLegend"></div>
+          <details class="defs"><summary>감정 범주와 정의 보기</summary><dl id="emoDefs"></dl></details>
         </div>
         <div class="sheet">
           <div class="sec-h"><h3>행별 감정 흐름</h3><p>각 행에서 감지된 시어 수</p></div>
@@ -305,28 +310,34 @@ footer{font-size:12px;color:var(--muted);border-top:1px solid var(--line);paddin
 
 <script>
 /* ---------- 1. 감정 체계 ---------- */
+/* color: 밝은 배경(#f8faf8)과 어두운 배경(#19201d) 모두에서 대비 3:1 이상이 되도록 고른 색 */
 const EMOS=[
-  {k:'sad',  name:'슬픔'},
-  {k:'joy',  name:'기쁨'},
-  {k:'calm', name:'평온·달관'},
-  {k:'hope', name:'희망·의지'},
-  {k:'love', name:'사랑·헌신'},
-  {k:'shame',name:'성찰·부끄러움'},
-  {k:'long', name:'그리움'},
-  {k:'anger',name:'원망·미움'}
+  {k:'sad',       name:'슬픔',          color:'#3b7ddd', def:'소중한 것을 잃었거나 기대가 무너졌을 때 마음이 무겁게 가라앉으며 겪는 상실과 아픔의 감정.'},
+  {k:'joy',       name:'기쁨',          color:'#b38600', def:'바라는 바를 이루거나 만족스러운 상황을 마주했을 때 마음이 충만해지며 피어나는 긍정적이고 활기찬 감정.'},
+  {k:'serenity',  name:'평온·달관',     color:'#13968e', def:'세상의 변화나 외부의 자극에 흔들리지 않고, 현실을 있는 그대로 받아들이며 도달하는 고요하고 초연한 마음의 상태.'},
+  {k:'hope',      name:'희망·의지',     color:'#4f9a2e', def:'앞으로 더 나아질 것이라는 긍정적인 기대를 품고, 목표를 향해 나아가려는 단단한 내면의 추진력.'},
+  {k:'love',      name:'사랑·헌신',     color:'#e0559a', def:'대상을 깊이 아끼고 소중히 여기는 마음을 바탕으로, 기꺼이 자신을 내어주고 보살피려는 이타적이고 따뜻한 태도.'},
+  {k:'reflection',name:'성찰·부끄러움', color:'#a06a3a', def:'자신의 행동이나 내면을 깊이 돌아보며, 스스로 세운 기준이나 도덕적 가치에 미치지 못했음을 깨달을 때 느끼는 자각과 수줍음의 감정.'},
+  {k:'longing',   name:'그리움',        color:'#9278e8', def:'지나간 시간이나 멀리 떨어진 대상을 마음속으로 간절히 떠올리며 다시 마주하고 싶어 하는 애틋한 정서.'},
+  {k:'resentment',name:'원망·미움',     color:'#e06a10', def:'자신에게 상처나 불이익을 준 대상에 대해 억울함과 불만을 품고, 이를 부정적으로 배척하려는 날카로운 감정.'},
+  {k:'anger',     name:'분노',          color:'#d42a4a', def:'부당함이나 위협, 혹은 좌절을 겪었을 때 내면에서 격렬하게 치밀어 오르며 맞서거나 표출하려는 강한 에너지.'},
+  {k:'fear',      name:'두려움',        color:'#7d8796', def:'닥쳐올 위험이나 불확실한 상황에 직면했을 때, 스스로를 보호하기 위해 본능적으로 느끼는 위축과 경계의 감정.'}
 ];
-EMOS.forEach((e,i)=>e.c=`var(--e${i+1})`);
+EMOS.forEach(e=>e.c=e.color);
+const EMO_N=EMOS.length;
 
 /* ---------- 2. 감정 사전 ---------- */
 const LEX={
   sad:['슬프','슬픈','슬피','슬픔','눈물','우옵','운다','울음','서러','설움','섭섭','서운','한숨','이별','외로','외딴','홀로','혼자','가엾','시들','여읜','죽어','죽는','죽을','무너','떨어져','날아갔','지네','차디찬'],
   joy:['기쁘','기쁜','행복','즐거','웃','환희','신나','찬란','황홀','반짝','빛나','좋아','예쁠','금빛','춤추'],
-  calm:['고요','평화','맑','하늘','구름','달이','달 가듯','바람','산에','강물','계절','저만치','그대로','도란도란','흐르','가을','별을','별이','성근 별','사노라네','실개천','강변'],
+  serenity:['고요','평화','맑','하늘','구름','달이','달 가듯','바람','산에','강물','계절','저만치','그대로','도란도란','흐르','가을','별을','별이','성근 별','사노라네','실개천','강변'],
   hope:['희망','믿','길을','걸어가','씨를','초인','오는','열리','열었','피기','피어','피네','봄','우러러','기다리','살자'],
   love:['사랑','님','그대','고이','뿌리오','맹세','키스','꽃다운','향기','누이','아내','아버지','축복','진달래꽃','엄마','누나'],
-  shame:['부끄럼','부끄러','두려','괴로','무서','겁','새까만','염려','놀란','경계','열없이'],
-  long:['그리워','그리움','그립','옛','추억','잊힐','꿈','부르','이름','돌아','다시','어른거','들여다'],
-  anger:['역겨','분노','원망','증오','미워','찢어','부서진','깨치','떨치','즈려밟','함부로']
+  reflection:['부끄럼','부끄러','괴로','새까만','열없이'],
+  longing:['그리워','그리움','그립','옛','추억','잊힐','꿈','부르','이름','돌아','다시','어른거','들여다'],
+  resentment:['역겨','원망','증오','미워','찢어','부서진','깨치','떨치','즈려밟','함부로'],
+  anger:['분노'],
+  fear:['두려','무서','겁','염려','놀란','경계']
 };
 const KW=[];
 EMOS.forEach((e,i)=>LEX[e.k].forEach(w=>KW.push({w,i})));
@@ -355,7 +366,7 @@ text:`나 보기가 역겨워
 theme:'이별의 정한(情恨)과 그 승화',speaker:'떠나는 임을 붙잡지 않고 보내려는 여인',devices:'반어법, 수미상관, 7·5조 3음보 율격',
 interp:'임이 떠나는 상황에서 화자는 ‘고이 보내 드리오리다’, ‘눈물 흘리오리다’라고 말하지만, 이는 슬픔을 억누르는 반어입니다. 진달래꽃을 뿌리는 행위는 임에 대한 변함없는 사랑과 헌신을 드러내고, ‘즈려밟고’에는 자신을 밟고 가라는 희생적 태도와 원망이 함께 담겨 있습니다. 전통적인 한(恨)의 정서를 절제된 어조로 승화한 작품입니다.',
 key:'죽어도 아니 눈물 흘리오리다',
-profile:{sad:.8,love:.9,anger:.35,long:.4,calm:.1}},
+profile:{sad:.8,love:.9,resentment:.35,longing:.4,serenity:.1}},
 {id:'chohon',title:'초혼',poet:'김소월',year:'1925',
 text:`산산이 부서진 이름이여!
 허공 중에 헤어진 이름이여!
@@ -384,7 +395,7 @@ text:`산산이 부서진 이름이여!
 theme:'사별한 임에 대한 극한의 그리움과 슬픔',speaker:'임을 잃고 그 이름을 부르는 화자',devices:'영탄법, 반복법, 전통 상례 ‘고복(皐復)’ 의식의 차용',
 interp:'죽은 이의 혼을 부르는 전통 의식 ‘초혼’을 바탕으로, 사랑하는 사람을 잃은 화자의 절규를 그립니다. ‘산산이 부서진 이름’, ‘하늘과 땅 사이가 너무 넓구나’는 삶과 죽음 사이의 넘을 수 없는 거리를 드러냅니다. ‘돌이 되어도’ 부르겠다는 다짐은 망부석 설화와 겹쳐 사랑의 영원성을 강조합니다.',
 key:'부르다가 내가 죽을 이름이여!',
-profile:{sad:1,long:.9,love:.8,anger:.15}},
+profile:{sad:1,longing:.9,love:.8,resentment:.15}},
 {id:'sanyuhwa',title:'산유화',poet:'김소월',year:'1925',
 text:`산에는 꽃 피네
 꽃이 피네
@@ -408,7 +419,7 @@ text:`산에는 꽃 피네
 theme:'자연의 순환과 존재의 근원적 고독',speaker:'산에 피고 지는 꽃을 바라보는 관찰자',devices:'수미상관(피네/지네), 대칭 구조, 관조적 어조',
 interp:'꽃이 피고 지는 모습을 담담하게 그리며 생명의 순환을 보여 줍니다. ‘저만치 혼자서 피어 있네’는 인간과 자연, 존재와 존재 사이의 거리감과 고독을 드러냅니다. 산에서 우는 작은 새는 그 고독한 꽃을 좋아하는 존재로, 고독 속의 교감을 암시합니다. 감정을 드러내기보다 관조하는 태도가 두드러집니다.',
 key:'저만치 혼자서 피어 있네',
-profile:{calm:.9,sad:.4,joy:.2,love:.2,hope:.15}},
+profile:{serenity:.9,sad:.4,joy:.2,love:.2,hope:.15}},
 {id:'seosi',title:'서시',poet:'윤동주',year:'1941',
 text:`죽는 날까지 하늘을 우러러
 한 점 부끄럼이 없기를,
@@ -423,7 +434,7 @@ text:`죽는 날까지 하늘을 우러러
 theme:'부끄럼 없는 삶에 대한 소망과 의지',speaker:'자신을 엄격하게 돌아보는 젊은 지식인',devices:'시간의 이동(과거–미래–현재), 상징(하늘·바람·별), 대조',
 interp:'‘하늘을 우러러 한 점 부끄럼이 없기를’ 바라는 화자는 잎새의 작은 흔들림에도 괴로워할 만큼 엄격하게 자신을 돌아봅니다. 이어 ‘모든 죽어 가는 것을 사랑해야지’라며 연민과 사랑을 다짐하고, 주어진 길을 걷겠다는 의지를 밝힙니다. 마지막 행의 바람에 스치는 별은 시련 속에서도 지켜야 할 이상을 상징합니다.',
 key:'모든 죽어 가는 것을 사랑해야지',
-profile:{hope:.9,shame:.75,love:.6,calm:.3,sad:.2}},
+profile:{hope:.9,reflection:.75,love:.6,serenity:.3,sad:.2}},
 {id:'jahwasang',title:'자화상',poet:'윤동주',year:'1939',
 text:`산모퉁이를 돌아 논가 외딴 우물을 홀로 찾아가선 가만히 들여다봅니다.
 
@@ -442,7 +453,7 @@ text:`산모퉁이를 돌아 논가 외딴 우물을 홀로 찾아가선 가만�
 theme:'자아 성찰과 자기 자신과의 화해',speaker:'우물에 비친 자신을 들여다보는 화자',devices:'우물(거울)의 상징, 미움–연민–그리움의 감정 변화, 수미상관',
 interp:'외딴 우물에 비친 ‘사나이’는 화자 자신입니다. 화자는 그 모습이 미워 돌아서다가 가엾어지고, 다시 미워지다가 그리워집니다. 이 반복은 현실 속 무력한 자신에 대한 혐오와 연민 사이를 오가는 내면을 보여 줍니다. 마지막 연에서 사나이가 ‘추억처럼’ 우물 속 풍경에 자리 잡으며 자기 자신과 화해합니다.',
 key:'추억처럼 사나이가 있습니다',
-profile:{long:.7,shame:.65,anger:.5,sad:.4,calm:.4,love:.2}},
+profile:{longing:.7,reflection:.65,resentment:.5,sad:.4,serenity:.4,love:.2}},
 {id:'silence',title:'님의 침묵',poet:'한용운',year:'1926',
 text:`님은 갔습니다. 아아, 사랑하는 나의 님은 갔습니다.
 푸른 산빛을 깨치고 단풍나무 숲을 향하여 난 작은 길을 걸어서, 차마 떨치고 갔습니다.
@@ -457,7 +468,7 @@ text:`님은 갔습니다. 아아, 사랑하는 나의 님은 갔습니다.
 theme:'임과의 이별을 재회의 믿음으로 극복',speaker:'임을 떠나보낸 뒤 다시 만남을 믿는 화자',devices:'역설법, 산문시 형식, 경어체, 불교적 회자정리(會者定離)',
 interp:'‘님’은 연인이면서 조국, 부처(진리)로도 읽힙니다. 화자는 이별의 슬픔에 무너지지만, 그 슬픔을 ‘새 희망의 정수박이에 들어부으며’ 재회에 대한 믿음으로 바꿉니다. ‘님은 갔지마는 나는 님을 보내지 아니하였습니다’라는 역설은 이별을 끝이 아닌 만남의 시작으로 받아들이는 세계관과 독립에 대한 신념을 함께 담고 있습니다.',
 key:'떠날 때에 다시 만날 것을 믿습니다',
-profile:{love:1,sad:.8,hope:.8,long:.6}},
+profile:{love:1,sad:.8,hope:.8,longing:.6}},
 {id:'gwangya',title:'광야',poet:'이육사',year:'1945',
 text:`까마득한 날에
 하늘이 처음 열리고
@@ -481,7 +492,7 @@ text:`까마득한 날에
 theme:'조국 광복에 대한 의지와 신념',speaker:'시련 속에서 미래를 준비하는 지사(志士)',devices:'시간의 흐름(과거–현재–미래), 상징(눈·매화·초인), 단호한 명령형 어조',
 interp:'태초의 광야에서 시작해 역사가 열리는 과정을 장엄하게 그린 뒤, ‘지금 눈 내리고’라는 현재의 시련을 제시합니다. 화자는 그 속에서 ‘가난한 노래의 씨’를 뿌리며 먼 미래의 ‘초인’이 그 노래를 부르기를 기다립니다. 자신을 희생해 광복을 준비하는 의지와 강인한 신념이 중심 정서입니다.',
 key:'내 여기 가난한 노래의 씨를 뿌려라',
-profile:{hope:1,calm:.3,long:.2,love:.1}},
+profile:{hope:1,serenity:.3,longing:.2,love:.1}},
 {id:'hyangsu',title:'향수',poet:'정지용',year:'1927',
 text:`넓은 벌 동쪽 끝으로
 옛이야기 지줄대는 실개천이 회돌아 나가고,
@@ -516,7 +527,7 @@ text:`넓은 벌 동쪽 끝으로
 theme:'고향에 대한 그리움',speaker:'고향을 떠나 그곳을 회상하는 화자',devices:'후렴구 반복, 공감각적 이미지(‘금빛 게으른 울음’), 토속어',
 interp:'실개천, 얼룩백이 황소, 질화로, 짚베개처럼 고향의 정겨운 풍경과 가족의 모습을 감각적인 이미지로 펼칩니다. 각 연 끝의 ‘그곳이 차마 꿈엔들 잊힐리야’는 고향을 결코 잊을 수 없다는 그리움을 되풀이해 강조합니다. 슬픔보다는 따뜻하고 평화로운 회상의 정서가 지배적입니다.',
 key:'그곳이 차마 꿈엔들 잊힐리야',
-profile:{long:1,calm:.6,love:.5,joy:.3,sad:.2}},
+profile:{longing:1,serenity:.6,love:.5,joy:.3,sad:.2}},
 {id:'moran',title:'모란이 피기까지는',poet:'김영랑',year:'1934',
 text:`모란이 피기까지는
 나는 아직 나의 봄을 기다리고 있을 테요
@@ -533,7 +544,7 @@ text:`모란이 피기까지는
 theme:'아름다움(보람)에 대한 기다림과 상실의 슬픔',speaker:'모란이 피기를 기다리는 화자',devices:'역설법(‘찬란한 슬픔의 봄’), 수미상관, 섬세한 음악성',
 interp:'모란은 화자가 소망하는 아름다움과 삶의 보람을 상징합니다. 모란이 지면 ‘한 해는 다 가고 말아’ 설움에 잠기지만, 화자는 다시 모란이 피기를 기다립니다. ‘찬란한 슬픔의 봄’은 기쁨과 슬픔이 공존하는 역설로, 상실을 알면서도 기다림을 멈추지 않는 태도를 보여 줍니다.',
 key:'찬란한 슬픔의 봄을',
-profile:{sad:.8,long:.7,hope:.55,joy:.3,love:.2}},
+profile:{sad:.8,longing:.7,hope:.55,joy:.3,love:.2}},
 {id:'window',title:'유리창 1',poet:'정지용',year:'1930',
 text:`유리에 차고 슬픈 것이 어른거린다.
 열없이 붙어 서서 입김을 흐리우니
@@ -548,7 +559,7 @@ text:`유리에 차고 슬픈 것이 어른거린다.
 theme:'자식을 잃은 아버지의 슬픔과 그리움',speaker:'밤에 홀로 유리창을 닦는 아버지',devices:'감정의 절제, 시각적 이미지, 역설(‘외로운 황홀한 심사’)',
 interp:'화자는 어린 자식을 폐렴으로 잃은 아버지입니다. 유리창에 어른거리는 ‘차고 슬픈 것’과 ‘물 먹은 별’은 죽은 아이의 환영이자 눈물 어린 시선입니다. 유리를 닦는 행위는 아이를 보고 싶은 마음을 드러내고, ‘외로운 황홀한 심사’는 슬픔과 그리움이 뒤섞인 복합 감정을 표현합니다. 마지막 행에서 억눌렀던 슬픔이 ‘아아’ 하는 탄식으로 터져 나옵니다.',
 key:'아아, 너는 산새처럼 날아갔구나!',
-profile:{sad:1,long:.75,love:.6,shame:.25,joy:.1}}
+profile:{sad:1,longing:.75,love:.6,reflection:.25,joy:.1}}
 ];
 
 /* ---------- 4. 분석 엔진 ---------- */
@@ -556,9 +567,9 @@ const sum=a=>a.reduce((s,x)=>s+x,0);
 const norm=a=>{const s=sum(a);return s?a.map(x=>x/s):a.map(()=>0)};
 function lexAnalyze(text){
   const lines=text.split('\n').map(s=>s.trim()).filter(Boolean);
-  const total=Array(8).fill(0);const words=new Map();
+  const total=Array(EMO_N).fill(0);const words=new Map();
   const L=lines.map(t=>{
-    const c=Array(8).fill(0);const hits=[];
+    const c=Array(EMO_N).fill(0);const hits=[];
     for(const m of t.matchAll(KWRE)){const i=KWMAP.get(m[0]);c[i]++;total[i]++;hits.push(m[0]);
       const o=words.get(m[0])||{w:m[0],i,n:0};o.n++;words.set(m[0],o);}
     return {t,c,hits};
@@ -587,6 +598,9 @@ function bindTips(root){root.querySelectorAll('[data-tip]').forEach(el=>{
   el.addEventListener('focus',()=>{const r=el.getBoundingClientRect();showTip({clientX:r.right,clientY:r.top},el.dataset.tip)});el.addEventListener('blur',hideTip);});}
 function wrapText(s,n){const out=[];let cur='';for(const w of s.split(' ')){if((cur+' '+w).trim().length>n&&cur){out.push(cur);cur=w}else cur=(cur+' '+w).trim()}if(cur)out.push(cur);return out}
 const legendHTML=idx=>idx.map(i=>`<span><i style="background:${EMOS[i].c}"></i>${EMOS[i].name}</span>`).join('');
+/* 감정 범주 정의: EMOS에서 바로 만든다(범주 수가 바뀌어도 자동 반영) */
+$('emoDefs').innerHTML=EMOS.map(e=>`<dt><i style="background:${e.c}"></i>${e.name}</dt><dd>${e.def}</dd>`).join('');
+$('radarSub').textContent=`감정 ${EMO_N}가지, 비율(%)`;
 
 /* ---------- 6. 렌더링 ---------- */
 function renderShelf(){
@@ -610,7 +624,8 @@ function renderSummary(p,v,recs){
   $('dominant').innerHTML=`<span class="big">${EMOS[d].name}</span><span class="chip"><i style="background:${EMOS[d].c}"></i>${pct(v[d])}%</span>`+
     (v[t[1]]>0?`<span class="chip"><i style="background:${EMOS[t[1]].c}"></i>${EMOS[t[1]].name} ${pct(v[t[1]])}%</span>`:'');
   const max=Math.max(...v)||1;
-  $('bars').innerHTML=t.filter(i=>v[i]>0).slice(0,5).map(i=>`<span>${EMOS[i].name}</span><div class="track"><div class="fill" style="width:${v[i]/max*100}%;background:${EMOS[i].c}"></div></div><span class="v">${pct(v[i])}%</span>`).join('');
+  $('bars').innerHTML=t.filter(i=>v[i]>0).slice(0,5).map(i=>`<span class="emo-name" tabindex="0" data-tip="<b>${EMOS[i].name}</b><br>${EMOS[i].def}">${EMOS[i].name}</span><div class="track"><div class="fill" style="width:${v[i]/max*100}%;background:${EMOS[i].c}"></div></div><span class="v">${pct(v[i])}%</span>`).join('');
+  bindTips($('bars'));
   let theme=p.theme,speaker=p.speaker,devices=p.devices,interp=p.interp,key=p.key;
   if(!p.cur){
     const tops=t.filter(i=>v[i]>0).slice(0,2);
@@ -625,7 +640,7 @@ function renderSummary(p,v,recs){
   $('keyline').textContent=key;$('keyline').hidden=!key;
 }
 function renderRadar(p,v,rec){
-  const S=380,cx=S/2,cy=S/2+4,R=128,n=8;
+  const S=380,cx=S/2,cy=S/2+4,R=128,n=EMO_N;
   const b=rec?finalVec(rec.p):null;
   const mx=Math.max(...v,...(b||[0]));const top=Math.max(20,Math.ceil(mx*100/10)*10)/100;
   const ang=i=>-Math.PI/2+i*2*Math.PI/n;
@@ -774,7 +789,7 @@ function renderHeat(p){
   bindTips($('heat'));
 }
 /* ---------- 7. 감정 이미지 ---------- */
-const PIG={sad:'#3d5a80',joy:'#e8a23a',calm:'#6f9c94',hope:'#e07a5f',love:'#c9577a',shame:'#6b7a45',long:'#7b6aa8',anger:'#9b2d30'};
+const PIG={sad:'#3d5a80',joy:'#e8a23a',serenity:'#6f9c94',hope:'#e07a5f',love:'#c9577a',reflection:'#6b7a45',longing:'#7b6aa8',resentment:'#9b2d30',anger:'#c0392b',fear:'#4a4f63'};
 const MOTIFS=[
   {k:'moon',name:'달',re:/달이|달빛|달 가듯/},
   {k:'star',name:'별',re:/(?<!이)별/},
@@ -791,7 +806,7 @@ const MOTIFS=[
   {k:'mountain',name:'산',re:/산/}
 ];
 const MOTIF_EN={moon:'a pale moon',star:'scattered stars',flower:'flowers and falling petals',bird:'small birds',path:'a winding path',water:'still water',snow:'falling snow',wind:'wind-blown grass',sun:'a red setting sun',cloud:'drifting clouds',window:'a frosted window at night',figure:'a small solitary figure',mountain:'layered mountains'};
-const EMO_EN={sad:'sorrow',joy:'joy',calm:'serene stillness',hope:'hope and quiet resolve',love:'devotion',shame:'introspection',long:'longing',anger:'resentment'};
+const EMO_EN={sad:'sorrow',joy:'joy',serenity:'serene stillness',hope:'hope and quiet resolve',love:'devotion',reflection:'introspection',longing:'longing',resentment:'resentment',anger:'fury',fear:'dread'};
 const SCENE={
   azalea:'a woman scattering azalea petals on a mountain path as her beloved walks away, Yaksan mountain in spring',
   chohon:'a lone figure on a detached hilltop at sunset calling a lost name into a vast empty sky, deer crying in the distance',
@@ -832,15 +847,15 @@ function paintArt(p,v){
     c.fillStyle='rgba(253,248,232,.95)';c.beginPath();c.arc(moonX,moonY,52,0,7);c.fill();c.strokeStyle=ink(.18);c.lineWidth=1.5;c.stroke()}
   if(M.has('sun')){c.fillStyle=rgba('#b8332e',.62);c.beginPath();c.arc(Wc*(.62+r()*.2),hz-90,64,0,7);c.fill()}
   if(M.has('cloud')){for(let i=0;i<5;i++){const x=r()*Wc,y=80+r()*hz*.55;const g=c.createRadialGradient(x,y,5,x,y,160);g.addColorStop(0,'rgba(255,255,255,.55)');g.addColorStop(1,'rgba(255,255,255,0)');c.save();c.translate(x,y);c.scale(1,.28);c.translate(-x,-y);c.fillStyle=g;c.fillRect(x-170,y-170,340,340);c.restore()}}
-  const layers=3+(E.calm+E.long>.3?1:0),amp=M.has('mountain')?1.25:.8;
+  const layers=3+(E.serenity+E.longing>.3?1:0),amp=M.has('mountain')?1.25:.8;
   for(let k=0;k<layers;k++){
     const base=hz-110+k*(80/layers)*1.6,A=(150-k*22)*amp,ph=[r()*6,r()*6,r()*6],f=[.004+r()*.003,.011+r()*.005,.03+r()*.01];
     const alpha=.14+k*(.55/layers);c.beginPath();c.moveTo(0,Hc);
     for(let x=0;x<=Wc;x+=6){const y=base-A*(.55*Math.sin(x*f[0]+ph[0])+.3*Math.sin(x*f[1]+ph[1])+.15*Math.sin(x*f[2]+ph[2])+.5)*.8-(r()*3);c.lineTo(x,y)}
     c.lineTo(Wc,Hc);c.closePath();
-    const g=c.createLinearGradient(0,base-A,0,base+160);g.addColorStop(0,k===0?rgba(PIG.long,alpha):ink(alpha));g.addColorStop(1,ink(0));c.fillStyle=g;c.fill();
-    if(E.calm+E.long>.25){const mg=c.createLinearGradient(0,base-10,0,base+70);mg.addColorStop(0,'rgba(242,237,225,0)');mg.addColorStop(.5,'rgba(242,237,225,.75)');mg.addColorStop(1,'rgba(242,237,225,0)');c.fillStyle=mg;c.fillRect(0,base-10,Wc,80)}}
-  if(E.calm+E.long>.25)rules.push('평온·그리움 → 산 사이의 안개, 먼 산');
+    const g=c.createLinearGradient(0,base-A,0,base+160);g.addColorStop(0,k===0?rgba(PIG.longing,alpha):ink(alpha));g.addColorStop(1,ink(0));c.fillStyle=g;c.fill();
+    if(E.serenity+E.longing>.25){const mg=c.createLinearGradient(0,base-10,0,base+70);mg.addColorStop(0,'rgba(242,237,225,0)');mg.addColorStop(.5,'rgba(242,237,225,.75)');mg.addColorStop(1,'rgba(242,237,225,0)');c.fillStyle=mg;c.fillRect(0,base-10,Wc,80)}}
+  if(E.serenity+E.longing>.25)rules.push('평온·그리움 → 산 사이의 안개, 먼 산');
   const groundY=hz+70;
   if(M.has('water')){for(let i=0;i<46;i++){const y=groundY+20+i*7+r()*4,x=r()*Wc,w=40+r()*200;c.strokeStyle=ink(.08+r()*.14);c.lineWidth=1+r()*1.5;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+w/2,y-2,x+w,y);c.stroke()}
     if(M.has('moon')){for(let i=0;i<10;i++){const y=groundY+40+i*16;c.strokeStyle='rgba(253,248,232,.7)';c.lineWidth=3;c.beginPath();c.moveTo(moonX-30+r()*20,y);c.lineTo(moonX+20+r()*20,y);c.stroke()}}}
@@ -859,10 +874,10 @@ function paintArt(p,v){
   if(M.has('wind')){c.lineCap='round';for(let i=0;i<6;i++){const y=100+r()*(Hc-300),x=r()*Wc*.4;c.strokeStyle=ink(.1+r()*.1);c.lineWidth=1.5+r()*2;c.beginPath();c.moveTo(x,y);c.bezierCurveTo(x+150,y-40,x+300,y+40,x+460,y-10);c.stroke()}}
   if(M.has('bird')){for(let i=0;i<3+Math.floor(r()*3);i++){const x=Wc*.15+r()*Wc*.7,y=hz*.25+r()*hz*.45,s=10+r()*10;c.strokeStyle=ink(.75);c.lineWidth=2.4;c.beginPath();c.moveTo(x-s,y-s*.4);c.quadraticCurveTo(x-s*.4,y-s*.5,x,y);c.quadraticCurveTo(x+s*.4,y-s*.5,x+s,y-s*.4);c.stroke()}}
   if(E.sad>.25){c.lineCap='butt';for(let i=0;i<170;i++){const x=r()*Wc,y=r()*Hc,l=30+r()*70;c.strokeStyle=rgba(PIG.sad,.06+r()*.08);c.lineWidth=1;c.beginPath();c.moveTo(x,y);c.lineTo(x-l*.12,y+l);c.stroke()}rules.push('슬픔 → 푸른 빗줄기')}
-  if(E.anger>.1){c.lineCap='round';for(let i=0;i<3;i++){const x=r()*Wc,y=hz+r()*300;c.strokeStyle=rgba(PIG.anger,.35);c.lineWidth=6+r()*8;c.beginPath();c.moveTo(x,y);c.lineTo(x+120+r()*120,y-60-r()*80);c.stroke()}rules.push('원망·미움 → 붉은 붓 자국')}
+  if(E.resentment+E.anger>.1){c.lineCap='round';for(let i=0;i<3;i++){const x=r()*Wc,y=hz+r()*300;c.strokeStyle=rgba(E.anger>E.resentment?PIG.anger:PIG.resentment,.35);c.lineWidth=6+r()*8;c.beginPath();c.moveTo(x,y);c.lineTo(x+120+r()*120,y-60-r()*80);c.stroke()}rules.push('원망·미움·분노 → 붉은 붓 자국')}
   const gg=c.createLinearGradient(0,Hc-260,0,Hc);gg.addColorStop(0,ink(0));gg.addColorStop(1,ink(.35));c.fillStyle=gg;c.fillRect(0,Hc-260,Wc,260);
-  const vg=c.createRadialGradient(Wc/2,Hc/2,Hc*.35,Wc/2,Hc/2,Hc*.8);vg.addColorStop(0,ink(0));vg.addColorStop(1,ink(.12+E.shame*.6));c.fillStyle=vg;c.fillRect(0,0,Wc,Hc);
-  if(E.shame>.08)rules.push('성찰·부끄러움 → 가장자리의 어둠');
+  const vg=c.createRadialGradient(Wc/2,Hc/2,Hc*.35,Wc/2,Hc/2,Hc*.8);vg.addColorStop(0,ink(0));vg.addColorStop(1,ink(.12+(E.reflection+E.fear)*.6));c.fillStyle=vg;c.fillRect(0,0,Wc,Hc);
+  if(E.reflection+E.fear>.08)rules.push('성찰·부끄러움·두려움 → 가장자리의 어둠');
   if(M.has('window')){c.fillStyle='rgba(235,240,245,.18)';c.fillRect(0,0,Wc,Hc);c.strokeStyle=ink(.82);c.lineWidth=34;c.strokeRect(17,17,Wc-34,Hc-34);c.lineWidth=18;c.beginPath();c.moveTo(Wc/2,0);c.lineTo(Wc/2,Hc);c.moveTo(0,Hc*.48);c.lineTo(Wc,Hc*.48);c.stroke();
     for(let i=0;i<6;i++){const x=r()*Wc,y=r()*Hc,g=c.createRadialGradient(x,y,4,x,y,120);g.addColorStop(0,'rgba(255,255,255,.35)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(x-120,y-120,240,240)}}
   // 글씨: 핵심 구절 세로쓰기 + 제목 + 낙관
