@@ -284,7 +284,7 @@
 ## 제목: 광야
 
 - 시인: 이육사
-- 발표 연도: 1946
+- 발표 연도: 1945
 - 시인 사망 연도: 1944
 - 출처: 공유마당, https://gongu.copyright.or.kr/gongu/wrt/wrt/view.do?wrtSn=9001059&menuNo=200019
 - 새 작품: X

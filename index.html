@@ -148,6 +148,22 @@ table.heat thead i{display:inline-block;width:8px;height:8px;border-radius:50%;m
 .defs dt i{width:10px;height:10px;border-radius:3px;display:inline-block;flex:none}
 .defs dd{margin:0;line-height:1.5}
 #tip b{font-weight:600}
+.poem .src{font-size:12.5px;color:var(--ink-2);margin:14px 0 0;line-height:1.7;overflow-wrap:anywhere}
+.poem .src a{color:var(--accent)}
+.notice{font-size:13px;color:var(--ink-2);margin:0;padding:10px 12px;border:1px dashed var(--muted);border-radius:8px;line-height:1.6}
+.bars .notice,.recs .notice{grid-column:1/-1}
+.tbl-scroll{overflow:auto;max-width:100%;max-height:380px;border:1px solid var(--line);border-radius:8px}
+.tbl-scroll:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+table.lines{border-collapse:collapse;width:100%;min-width:520px;font-size:13.5px}
+table.lines th,table.lines td{padding:7px 10px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+table.lines thead th{position:sticky;top:0;z-index:1;background:var(--surface);color:var(--ink-2);font-size:12px;font-weight:600;white-space:nowrap;box-shadow:0 1px 0 var(--line)}
+table.lines td.no{width:3.5em;text-align:center;font-variant-numeric:tabular-nums;color:var(--muted)}
+table.lines td.tx{font-family:var(--f-poem);min-width:200px}
+table.lines td.emo .chip{margin:0 4px 4px 0;white-space:nowrap}
+table.lines .none{color:var(--muted)}
+svg .pt .mlab{transition:opacity .12s}
+svg .pt.hide .mlab{opacity:0;pointer-events:none}
+svg .pt.hide:hover .mlab,svg .pt.hide:focus-within .mlab{opacity:1}
 footer{font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px;line-height:1.7}
 @media (max-width:980px){.hero,.grid2{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:820px){
@@ -191,6 +207,7 @@ footer{font-size:12px;color:var(--muted);border-top:1px solid var(--line);paddin
 뒷문 밖에는 갈잎의 노래
 엄마야 누나야 강변 살자</textarea>
         <button class="btn" type="submit">분석하기</button>
+        <p class="notice" id="mineMsg" role="status" hidden></p>
         <p class="hint">직접 입력한 시는 감정 사전으로만 분석하고, 16편 중 가장 비슷한 시를 추천합니다.</p>
       </form>
     </aside>
@@ -202,6 +219,7 @@ footer{font-size:12px;color:var(--muted);border-top:1px solid var(--line);paddin
           <div class="meta" id="pmeta"></div>
           <div class="text" id="ptext"></div>
           <div class="legend" id="kwlegend"></div>
+          <p class="src" id="psrc" hidden></p>
         </div>
         <div class="summary">
           <div>
@@ -216,6 +234,11 @@ footer{font-size:12px;color:var(--muted);border-top:1px solid var(--line);paddin
           </div>
           <blockquote class="key" id="keyline"></blockquote>
         </div>
+      </section>
+
+      <section class="sheet" id="linesSec">
+        <div class="sec-h"><h3>행별 감정</h3><p>행마다 감지된 시어와 감정 (표가 좁으면 표 안에서 좌우로 넘기세요)</p></div>
+        <div class="tbl-scroll" tabindex="0" role="region" aria-label="행별 감정 표"><table class="lines" id="lines"></table></div>
       </section>
 
       <section class="grid2">
@@ -300,7 +323,7 @@ footer{font-size:12px;color:var(--muted);border-top:1px solid var(--line);paddin
       </section>
 
       <footer>
-        수록 작품은 모두 저작권 보호기간이 끝난 작품이며, 표기는 교과서에 널리 실린 현대 표기를 따랐습니다.
+        수록 작품은 모두 시인 사망 연도 1962년 이하로 저작권 보호기간이 끝난 작품이며, 본문 출처는 README에 있습니다.
         감정 사전 점수는 시어 일치(부분 문자열)로 계산하므로 ‘달리고’의 ‘달’처럼 문맥과 다른 일치가 생길 수 있습니다. 해석 기반 프로필은 문학 해석을 바탕으로 정서 강도를 0–1로 부여한 값입니다.
       </footer>
     </main>
@@ -591,7 +614,7 @@ theme:'이별의 극복과 재회에 대한 굳은 믿음',speaker:'떠난 임�
 interp:'화자는 사랑하는 임이 떠난 뜻밖의 이별 앞에서 깊은 슬픔을 겪지만, 그 슬픔의 힘을 새로운 희망으로 전환한다. \'이별\'과 \'떠났지만 보내지 아니하였습니다\' 같은 표현은 상실을 단순한 끝이 아니라 재회를 향한 믿음과 사랑의 지속으로 드러낸다. 결국 이 시는 침묵 속에서도 변치 않는 사랑과 희망으로 이별을 이겨내려는 의지를 보여준다.',
 key:'우리는 만날 때에 떠날 것을 염려하는 것과 같이 떠날 때에 다시 만날 것을 믿습니다.',
 profile:{love:1,hope:.8,sad:.7,longing:.6}},
-{id:'gwangya',title:'광야',poet:'이육사',year:'1946',poetDeath:1944,
+{id:'gwangya',title:'광야',poet:'이육사',year:'1945',poetDeath:1944,
 source:'공유마당, https://gongu.copyright.or.kr/gongu/wrt/wrt/view.do?wrtSn=9001059&menuNo=200019',
 text:`까마득한 날에
 하늘이 처음 열리고
@@ -749,10 +772,26 @@ function lexAnalyze(text){
 POEMS.forEach(p=>{p.lex=lexAnalyze(p.text);p.cur=norm(EMOS.map(e=>p.profile[e.k]||0));});
 let W=.4,custom=null,selId='azalea';
 const all=()=>custom?[...POEMS,custom]:POEMS;
-const finalVec=p=>p.cur?norm(p.cur.map((v,i)=>v*(1-W)+p.lex.vec[i]*W)):p.lex.vec;
+/* 해석 결합: profile이 없거나 w=1이면 사전만(lexicon), 그 외에는 해석+사전(hybrid) */
+function blend(p,w){
+  const vec=p.cur?norm(p.cur.map((x,i)=>x*(1-w)+p.lex.vec[i]*w)):p.lex.vec;
+  return {vec,method:!p.cur||w>=1?'lexicon':'hybrid'};
+}
+const finalVec=p=>blend(p,W).vec;
+/* 분석 결과(기술명세서 3.4): {id, vec(합 1), dominant, lines:[{no,text,counts,hits}], method}
+   counts는 EMOS 순서의 범주별 일치 수 배열, dominant는 지배 정서 k(감지 없음이면 null) */
+function analyze(p,w=W){
+  const {vec,method}=blend(p,w);
+  return {id:p.id,vec,dominant:sum(vec)>0?EMOS[topIdx(vec)[0]].k:null,
+    lines:p.lex.lines.map((l,j)=>({no:j+1,text:l.t,counts:l.c,hits:l.hits})),method};
+}
 function cosine(a,b){let d=0,x=0,y=0;a.forEach((v,i)=>{d+=v*b[i];x+=v*v;y+=b[i]*b[i]});return x&&y?d/Math.sqrt(x*y):0}
 const topIdx=v=>v.map((x,i)=>[x,i]).sort((a,b)=>b[0]-a[0]).map(o=>o[1]);
 const pct=x=>Math.round(x*100);
+/* 비율 벡터 → 정수 %, 합이 정확히 100 (최대 나머지 방식). 모두 0이면 모두 0 */
+function pctList(v){const s=sum(v);if(!s)return v.map(()=>0);
+  const raw=v.map(x=>x/s*100),fl=raw.map(Math.floor);const r=100-sum(fl);
+  raw.map((x,i)=>[x-fl[i],i]).sort((a,b)=>b[0]-a[0]||a[1]-b[1]).slice(0,r).forEach(([,i])=>fl[i]++);return fl}
 
 /* ---------- 5. 공통 도구 ---------- */
 const $=id=>document.getElementById(id);
@@ -774,8 +813,8 @@ $('radarSub').textContent=`감정 ${EMO_N}가지, 비율(%)`;
 
 /* ---------- 6. 렌더링 ---------- */
 function renderShelf(){
-  $('shelf').innerHTML=all().map(p=>{const d=topIdx(finalVec(p))[0];
-    return `<li><button type="button" data-id="${p.id}" aria-current="${p.id===selId}"><span class="dot" style="background:${EMOS[d].c}"></span><span class="t">${esc(p.title)}<span class="p">${esc(p.poet)}${p.year?' · '+p.year:''}</span></span></button></li>`}).join('');
+  $('shelf').innerHTML=all().map(p=>{const fv=finalVec(p);const dc=sum(fv)?EMOS[topIdx(fv)[0]].c:'var(--muted)';
+    return `<li><button type="button" data-id="${p.id}" aria-current="${p.id===selId}"><span class="dot" style="background:${dc}"></span><span class="t">${esc(p.title)}<span class="p">${esc(p.poet)}${p.year?' · '+p.year:''}</span></span></button></li>`}).join('');
   $('shelf').querySelectorAll('button').forEach(b=>b.onclick=()=>select(b.dataset.id));
 }
 function renderPoem(p){
@@ -787,31 +826,47 @@ function renderPoem(p){
     return `<span class="ln">${h}</span>`}).join('')+'</p>').join('');
   const used=[...new Set(p.lex.words.map(w=>w.i))].sort((a,b)=>a-b);
   $('kwlegend').innerHTML=used.length?'<span style="color:var(--muted)">밑줄 시어:</span>'+legendHTML(used):'<span>감정 사전과 일치하는 시어가 없습니다.</span>';
+  const sr=$('psrc');
+  if(p.source){sr.hidden=false;
+    sr.innerHTML=`<b>출처</b> ${esc(p.source).replace(/https?:\/\/\S+/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u}</a>`)}<br><b>시인 사망 연도</b> ${p.poetDeath}년`}
+  else sr.hidden=true;
   bindTips($('ptext'));
 }
-function renderSummary(p,v,recs){
-  const t=topIdx(v);const d=t[0];
-  $('dominant').innerHTML=`<span class="big">${EMOS[d].name}</span><span class="chip"><i style="background:${EMOS[d].c}"></i>${pct(v[d])}%</span>`+
-    (v[t[1]]>0?`<span class="chip"><i style="background:${EMOS[t[1]].c}"></i>${EMOS[t[1]].name} ${pct(v[t[1]])}%</span>`:'');
-  const max=Math.max(...v)||1;
-  $('bars').innerHTML=t.filter(i=>v[i]>0).slice(0,5).map(i=>`<span class="emo-name" tabindex="0" data-tip="<b>${EMOS[i].name}</b><br>${EMOS[i].def}">${EMOS[i].name}</span><div class="track"><div class="fill" style="width:${v[i]/max*100}%;background:${EMOS[i].c}"></div></div><span class="v">${pct(v[i])}%</span>`).join('');
+function renderSummary(p,a,recs){
+  const v=a.vec;const t=topIdx(v);const pv=pctList(v);
+  if(a.dominant===null){
+    $('dominant').innerHTML=`<span class="big">감지된 시어 없음</span>`;
+    $('bars').innerHTML=`<p class="notice" role="status">감정 사전과 일치하는 시어가 없어 감정 비율을 계산하지 않았습니다. 다른 시를 입력하거나 사전에 시어를 추가해 보세요.</p>`;
+  }else{
+    const d=EMOS.findIndex(e=>e.k===a.dominant);
+    $('dominant').innerHTML=`<span class="big">${EMOS[d].name}</span><span class="chip"><i style="background:${EMOS[d].c}"></i>${pv[d]}%</span>`+
+      (v[t[1]]>0?`<span class="chip"><i style="background:${EMOS[t[1]].c}"></i>${EMOS[t[1]].name} ${pv[t[1]]}%</span>`:'');
+    const max=Math.max(...v)||1;
+    $('bars').innerHTML=t.map(i=>`<span class="emo-name" tabindex="0" data-tip="<b>${EMOS[i].name}</b><br>${EMOS[i].def}">${EMOS[i].name}</span><div class="track"><div class="fill" style="width:${v[i]/max*100}%;background:${EMOS[i].c}"></div></div><span class="v">${pv[i]}%</span>`).join('');
+  }
   bindTips($('bars'));
   let theme=p.theme,speaker=p.speaker,devices=p.devices,interp=p.interp,key=p.key;
   if(!p.cur){
     const tops=t.filter(i=>v[i]>0).slice(0,2);
     const ws=p.lex.words.slice(0,5).map(w=>`‘${w.w}’`).join(', ');
-    theme=tops.length?tops.map(i=>EMOS[i].name).join('과 ')+'의 정서':'뚜렷한 정서 없음';
+    theme=tops.length?tops.map(i=>EMOS[i].name).join('과 ')+'의 정서':'감지된 시어 없음';
     speaker='직접 입력한 시 (사전 기반 분석)';devices='—';
-    interp=tops.length?`감정 사전으로 분석하면 이 시는 ‘${EMOS[tops[0]].name}’(${pct(v[tops[0]])}%)`+(tops[1]!==undefined?`와 ‘${EMOS[tops[1]].name}’(${pct(v[tops[1]])}%)`:'')+`의 정서가 두드러집니다. 판단의 근거가 된 시어는 ${ws}입니다. 라이브러리 ${POEMS.length}편 가운데 감정 구성이 가장 비슷한 시는 「${recs[0].p.title}」(${recs[0].p.poet})이며 유사도는 ${pct(recs[0].s)}%입니다. 사전 기반 분석은 반어나 역설을 읽지 못하므로, 해석은 시어의 문맥과 함께 확인해야 합니다.`:'감정 사전과 일치하는 시어를 찾지 못했습니다. 다른 시를 입력하거나 사전에 시어를 추가해 보세요.';
+    interp=tops.length?`감정 사전으로 분석하면 이 시는 ‘${EMOS[tops[0]].name}’(${pv[tops[0]]}%)`+(tops[1]!==undefined?`와 ‘${EMOS[tops[1]].name}’(${pv[tops[1]]}%)`:'')+`의 정서가 두드러집니다. 판단의 근거가 된 시어는 ${ws}입니다. 라이브러리 ${POEMS.length}편 가운데 감정 구성이 가장 비슷한 시는 「${recs[0].p.title}」(${recs[0].p.poet})이며 유사도는 ${pct(recs[0].s)}%입니다. 사전 기반 분석은 반어나 역설을 읽지 못하므로, 해석은 시어의 문맥과 함께 확인해야 합니다.`:'감정 사전과 일치하는 시어를 찾지 못했습니다. 다른 시를 입력하거나 사전에 시어를 추가해 보세요.';
     const best=p.lex.lines.map(l=>[sum(l.c),l.t]).sort((a,b)=>b[0]-a[0])[0];key=best&&best[0]?best[1]:'';
   }
   $('facts').innerHTML=`<dt>주제</dt><dd>${esc(theme)}</dd><dt>화자</dt><dd>${esc(speaker)}</dd><dt>표현</dt><dd>${esc(devices)}</dd>`;
   $('interp').textContent=interp;
   $('keyline').textContent=key;$('keyline').hidden=!key;
 }
+function renderLines(a){
+  const rows=a.lines.map(l=>{
+    const emo=l.counts.map((c,i)=>c?`<span class="chip"><i style="background:${EMOS[i].c}"></i>${EMOS[i].name} ${c}</span>`:'').join('');
+    return `<tr><td class="no">${l.no}</td><td class="tx">${esc(l.text)}</td><td>${l.hits.length?esc(l.hits.join(', ')):'<span class="none">—</span>'}</td><td class="emo">${emo||'<span class="none">감지 없음</span>'}</td></tr>`}).join('');
+  $('lines').innerHTML=`<thead><tr><th scope="col">행 번호</th><th scope="col">행</th><th scope="col">감지 시어</th><th scope="col">감정</th></tr></thead><tbody>${rows}</tbody>`;
+}
 function renderRadar(p,v,rec){
   const S=380,cx=S/2,cy=S/2+4,R=128,n=EMO_N;
-  const b=rec?finalVec(rec.p):null;
+  const b=rec?finalVec(rec.p):null;const pv=pctList(v),pb=b?pctList(b):null;
   const mx=Math.max(...v,...(b||[0]));const top=Math.max(20,Math.ceil(mx*100/10)*10)/100;
   const ang=i=>-Math.PI/2+i*2*Math.PI/n;
   const pt=(i,r)=>[cx+Math.cos(ang(i))*r,cy+Math.sin(ang(i))*r];
@@ -827,32 +882,32 @@ function renderRadar(p,v,rec){
   g+=`<polygon points="${poly(v)}" style="fill:color-mix(in oklab,var(--accent) 16%,transparent);stroke:var(--accent)" stroke-width="2" stroke-linejoin="round"/>`;
   v.forEach((x,i)=>{const [px,py]=pt(i,R*Math.min(x/top,1));
     g+=`<circle cx="${px}" cy="${py}" r="4.5" style="fill:var(--accent);stroke:var(--surface)" stroke-width="2"/>`;
-    g+=`<circle cx="${px}" cy="${py}" r="13" style="fill:transparent" tabindex="0" data-tip="<b>${EMOS[i].name}</b><br>「${esc(p.title)}」 ${pct(x)}%${b?`<br>「${esc(rec.p.title)}」 ${pct(b[i])}%`:''}"/>`});
+    g+=`<circle cx="${px}" cy="${py}" r="13" style="fill:transparent" tabindex="0" data-tip="<b>${EMOS[i].name}</b><br>「${esc(p.title)}」 ${pv[i]}%${b?`<br>「${esc(rec.p.title)}」 ${pb[i]}%`:''}"/>`});
   $('radar').innerHTML=`<svg viewBox="-36 0 ${S+72} ${S}" role="img" aria-label="${esc(p.title)} 감정 프로필 레이더 차트">${g}</svg>`;
   $('radarLegend').innerHTML=`<span><i class="line" style="background:var(--accent)"></i>「${esc(p.title)}」</span>`+(b?`<span><i class="dash"></i>추천 1위 「${esc(rec.p.title)}」</span>`:'');
   bindTips($('radar'));
 }
-function renderFlow(p){
-  const L=p.lex.lines,n=L.length;const Wd=620,H=260,m={l:34,r:10,t:14,b:30};
-  const pw=Wd-m.l-m.r,ph=H-m.t-m.b;const mx=Math.max(2,...L.map(l=>sum(l.c)));
+function renderFlow(p,a){
+  const L=a.lines,n=L.length;const Wd=620,H=260,m={l:34,r:10,t:14,b:30};
+  const pw=Wd-m.l-m.r,ph=H-m.t-m.b;const mx=Math.max(2,...L.map(l=>sum(l.counts)));
   const step=pw/n,bw=Math.max(4,Math.min(26,step*.68));const y=v=>m.t+ph-v/mx*ph;
   let g='';
   for(let k=0;k<=mx;k+=mx>6?2:1){g+=`<line x1="${m.l}" x2="${Wd-m.r}" y1="${y(k)}" y2="${y(k)}" style="stroke:${k?'var(--line)':'var(--muted)'}" stroke-width="1"/><text x="${m.l-8}" y="${y(k)+4}" text-anchor="end" font-size="10.5" style="fill:var(--muted)">${k}</text>`}
   const every=Math.ceil(n/16);
   L.forEach((l,j)=>{const x=m.l+step*j+(step-bw)/2;let acc=0;
-    l.c.forEach((c,i)=>{if(!c)return;const y0=y(acc),y1=y(acc+c);g+=`<rect x="${x}" y="${y1}" width="${bw}" height="${Math.max(1,y0-y1-2)}" rx="2" style="fill:${EMOS[i].c}"/>`;acc+=c});
+    l.counts.forEach((c,i)=>{if(!c)return;const y0=y(acc),y1=y(acc+c);g+=`<rect x="${x}" y="${y1}" width="${bw}" height="${Math.max(1,y0-y1-2)}" rx="2" style="fill:${EMOS[i].c}"/>`;acc+=c});
     if(!acc)g+=`<rect x="${x}" y="${y(0)-2}" width="${bw}" height="2" style="fill:var(--line)"/>`;
     if(j%every===0)g+=`<text x="${x+bw/2}" y="${H-m.b+16}" text-anchor="middle" font-size="10.5" style="fill:var(--muted)">${j+1}</text>`;
-    const br=l.c.map((c,i)=>c?`${EMOS[i].name} ${c}`:'').filter(Boolean).join(' · ')||'감지된 시어 없음';
-    g+=`<rect x="${m.l+step*j}" y="${m.t}" width="${step}" height="${ph}" style="fill:transparent" tabindex="0" data-tip="<b>${j+1}행</b> ${esc(l.t)}<br>${br}${l.hits.length?'<br>시어: '+l.hits.join(', '):''}"/>`});
+    const br=l.counts.map((c,i)=>c?`${EMOS[i].name} ${c}`:'').filter(Boolean).join(' · ')||'감지된 시어 없음';
+    g+=`<rect x="${m.l+step*j}" y="${m.t}" width="${step}" height="${ph}" style="fill:transparent" tabindex="0" data-tip="<b>${j+1}행</b> ${esc(l.text)}<br>${br}${l.hits.length?'<br>시어: '+l.hits.join(', '):''}"/>`});
   g+=`<text x="${Wd-m.r}" y="${H-4}" text-anchor="end" font-size="10.5" style="fill:var(--muted)">행 번호</text>`;
   $('flow').innerHTML=`<svg viewBox="0 0 ${Wd} ${H}" style="min-width:420px" role="img" aria-label="행별 감정 흐름 누적 막대">${g}</svg>`;
   const used=[...new Set(p.lex.words.map(w=>w.i))].sort((a,b)=>a-b);
-  $('flowLegend').innerHTML=legendHTML(used);
+  $('flowLegend').innerHTML=used.length?legendHTML(used):'<span>감지된 시어 없음</span>';
   bindTips($('flow'));
 }
 function renderSankey(p,v){
-  const emoTop=topIdx(v).filter(i=>v[i]>=.04).slice(0,4);
+  const emoTop=topIdx(v).filter(i=>v[i]>=.04).slice(0,4);const pv=pctList(v);
   const words=p.lex.words.filter(w=>emoTop.includes(w.i)).slice(0,8);
   const Wd=780,rowH=36,H=Math.max(320,words.length*rowH+60);
   const xW=150,xE=330,eW=16,xT=520,tW=240,top=30,bot=H-30;
@@ -872,23 +927,24 @@ function renderSankey(p,v){
   const tTop=top+10,tH=bot-top-20;
   emoTop.forEach(i=>{const e=eNode[i];const ty1=tTop+tH*0.15+(tH*0.7)*((e.y-top)/(bot-top)),ty2=tTop+tH*0.15+(tH*0.7)*((e.y+e.h-top)/(bot-top));
     g+=`<path d="M${xE+eW},${e.y} C${(xE+xT)/2},${e.y} ${(xE+xT)/2},${ty1} ${xT},${ty1} L${xT},${ty2} C${(xE+xT)/2},${ty2} ${(xE+xT)/2},${e.y+e.h} ${xE+eW},${e.y+e.h} Z" style="fill:${EMOS[i].c}" fill-opacity=".22"/>`;
-    g+=`<rect x="${xE}" y="${e.y}" width="${eW}" height="${e.h}" rx="3" style="fill:${EMOS[i].c}" tabindex="0" data-tip="<b>${EMOS[i].name}</b> ${pct(v[i])}%"/>`;
-    g+=`<text x="${xE+eW+8}" y="${e.y+e.h/2-2}" font-size="13" font-weight="600" style="fill:var(--ink)">${EMOS[i].name}</text><text x="${xE+eW+8}" y="${e.y+e.h/2+14}" font-size="11.5" style="fill:var(--ink-2)">${pct(v[i])}%</text>`});
+    g+=`<rect x="${xE}" y="${e.y}" width="${eW}" height="${e.h}" rx="3" style="fill:${EMOS[i].c}" tabindex="0" data-tip="<b>${EMOS[i].name}</b> ${pv[i]}%"/>`;
+    g+=`<text x="${xE+eW+8}" y="${e.y+e.h/2-2}" font-size="13" font-weight="600" style="fill:var(--ink)">${EMOS[i].name}</text><text x="${xE+eW+8}" y="${e.y+e.h/2+14}" font-size="11.5" style="fill:var(--ink-2)">${pv[i]}%</text>`});
   if(!words.length)g+=`<text x="${xW}" y="${H/2}" text-anchor="end" font-size="13" style="fill:var(--muted)">일치 시어 없음</text>`;
-  const theme=p.cur?p.theme:(emoTop.map(i=>EMOS[i].name).slice(0,2).join('과 ')+'의 정서');
+  const theme=p.cur?p.theme:(emoTop.length?emoTop.map(i=>EMOS[i].name).slice(0,2).join('과 ')+'의 정서':'감지된 시어 없음');
   g+=`<rect x="${xT}" y="${tTop}" width="${tW}" height="${tH}" rx="10" style="fill:var(--bg);stroke:var(--line)"/>`;
   let ty=tTop+34;
   wrapText(theme,13).forEach(l=>{g+=`<text x="${xT+18}" y="${ty}" font-size="19" style="fill:var(--ink);font-family:var(--f-display)">${esc(l)}</text>`;ty+=26});
   ty+=8;g+=`<line x1="${xT+18}" x2="${xT+tW-18}" y1="${ty}" y2="${ty}" style="stroke:var(--line)"/>`;ty+=22;
   const d=emoTop[0];
-  if(d!==undefined){g+=`<text x="${xT+18}" y="${ty}" font-size="12" style="fill:var(--muted)">지배 정서</text><circle cx="${xT+88}" cy="${ty-4}" r="5" style="fill:${EMOS[d].c}"/><text x="${xT+98}" y="${ty}" font-size="13" font-weight="600" style="fill:var(--ink)">${EMOS[d].name} ${pct(v[d])}%</text>`;ty+=24}
+  if(d!==undefined){g+=`<text x="${xT+18}" y="${ty}" font-size="12" style="fill:var(--muted)">지배 정서</text><circle cx="${xT+88}" cy="${ty-4}" r="5" style="fill:${EMOS[d].c}"/><text x="${xT+98}" y="${ty}" font-size="13" font-weight="600" style="fill:var(--ink)">${EMOS[d].name} ${pv[d]}%</text>`;ty+=24}
   if(p.devices&&p.cur){g+=`<text x="${xT+18}" y="${ty}" font-size="12" style="fill:var(--muted)">표현</text>`;ty+=18;
     wrapText(p.devices,18).slice(0,3).forEach(l=>{g+=`<text x="${xT+18}" y="${ty}" font-size="12.5" style="fill:var(--ink-2)">${esc(l)}</text>`;ty+=18})}
   $('sankey').innerHTML=`<svg viewBox="0 0 ${Wd} ${H}" style="min-width:640px" role="img" aria-label="시어에서 감정, 주제로 이어지는 분석 다이어그램">${g}</svg>`;
   bindTips($('sankey'));
 }
-function getRecs(p){const v=finalVec(p);return POEMS.filter(q=>q.id!==p.id).map(q=>({p:q,s:cosine(v,finalVec(q))})).sort((a,b)=>b.s-a.s).slice(0,3)}
+function getRecs(p){const v=finalVec(p);if(!sum(v))return [];return POEMS.filter(q=>q.id!==p.id).map(q=>({p:q,s:cosine(v,finalVec(q))})).sort((a,b)=>b.s-a.s).slice(0,3)}
 function renderRecs(p,recs){
+  if(!recs.length){$('recs').innerHTML='<p class="notice" role="status">감지된 시어가 없어 비슷한 시를 찾지 않았습니다.</p>';return}
   const v=finalVec(p);const tv=topIdx(v).slice(0,3);
   $('recs').innerHTML=recs.map((r,k)=>{const q=finalVec(r.p);const shared=topIdx(q).slice(0,3).filter(i=>tv.includes(i)&&q[i]>.05&&v[i]>.05);
     const why=shared.length?`공통 정서: ${shared.map(i=>EMOS[i].name).join(', ')}`:'정서 구성이 부분적으로 겹칩니다';
@@ -909,16 +965,22 @@ function axisEnds(u){const o=u.map((x,i)=>[x,i]);
   const pick=(arr)=>arr.slice(0,2).map(a=>EMOS[a[1]].name).join('·')||'—';
   return {pos:pick(o.filter(a=>a[0]>.15).sort((a,b)=>b[0]-a[0])),neg:pick(o.filter(a=>a[0]<-.15).sort((a,b)=>a[0]-b[0]))}}
 function renderMap(p,recs){
-  const ps=all();const V=ps.map(finalVec);const {P,comps,ratio}=pca2(V);
+  const ps=all();const V=ps.map(finalVec);const PV=V.map(pctList);const {P,comps,ratio}=pca2(V);
   const ax=axisEnds(comps[0]),ay=axisEnds(comps[1]);
   const Wd=560,H=420,L=40,R=Wd-40,T=44,B=H-60;const xs=P.map(o=>o[0]),ys=P.map(o=>o[1]);
   const x0r=Math.min(0,...xs),x1r=Math.max(0,...xs),y0r=Math.min(0,...ys),y1r=Math.max(0,...ys);
   const sx=x=>L+(x-x0r)/((x1r-x0r)||1)*(R-90-L);
   const sy=y=>B-(y-y0r)/((y1r-y0r)||1)*(B-T);
   const pts=ps.map((q,k)=>({q,x:sx(P[k][0]),y:sy(P[k][1]),d:topIdx(V[k])[0]}));
-  const lab=pts.map(o=>({o,x:o.x+11,y:o.y+4,w:o.q.title.length*13}));
+  /* 라벨이 오른쪽 끝을 넘으면 점의 왼쪽에 둔다. x는 라벨 상자의 왼쪽 끝 */
+  const lab=pts.map(o=>{const w=o.q.title.length*13;const flip=o.x+11+w>Wd-4;return {o,w,flip,x:flip?o.x-11-w:o.x+11,y:o.y+4}});
   for(let it=0;it<40;it++)for(let a=0;a<lab.length;a++)for(let b=a+1;b<lab.length;b++){const A=lab[a],B=lab[b];
     if(Math.abs(A.y-B.y)<15&&A.x<B.x+B.w&&B.x<A.x+A.w){const s=(15-Math.abs(A.y-B.y))/2+.5;if(A.y<B.y){A.y-=s;B.y+=s}else{A.y+=s;B.y-=s}}}
+  /* 정리한 뒤에도 라벨끼리, 또는 라벨과 다른 점이 겹치면 선택한 시 이름만 항상 보이게 한다 */
+  let hideLabels=false;
+  for(let a=0;a<lab.length&&!hideLabels;a++){const A=lab[a];
+    for(let b=a+1;b<lab.length;b++){const B=lab[b];if(A.x<B.x+B.w&&B.x<A.x+A.w&&Math.abs(A.y-B.y)<14){hideLabels=true;break}}
+    if(!hideLabels)for(const q of pts)if(q!==A.o&&q.x>A.x-6&&q.x<A.x+A.w+6&&Math.abs(q.y-(A.y-4))<11){hideLabels=true;break}}
   let g='';
   const cx0=sx(0),cy0=sy(0);const halo='paint-order:stroke;stroke:var(--surface);stroke-width:4px';
   g+=`<rect x="${L}" y="${T}" width="${R-L}" height="${B-T}" rx="6" style="fill:none;stroke:var(--line)"/>`;
@@ -935,10 +997,10 @@ function renderMap(p,recs){
   const me=pts.find(o=>o.q.id===p.id);
   recs.forEach((r,k)=>{const t=pts.find(o=>o.q.id===r.p.id);g+=`<line x1="${me.x}" y1="${me.y}" x2="${t.x}" y2="${t.y}" style="stroke:var(--accent)" stroke-width="${2.5-k*.6}" stroke-opacity="${.85-k*.2}"/>`;
     g+=`<text x="${(me.x+t.x)/2}" y="${(me.y+t.y)/2-4}" text-anchor="middle" font-size="10.5" style="fill:var(--accent);paint-order:stroke;stroke:var(--surface);stroke-width:3px">${pct(r.s)}%</text>`});
-  pts.forEach((o,k)=>{const sel=o.q.id===p.id;
+  pts.forEach((o,k)=>{const sel=o.q.id===p.id;g+=`<g class="pt${hideLabels&&!sel?' hide':''}">`;
     g+=`<circle cx="${o.x}" cy="${o.y}" r="${sel?10:7}" style="fill:${EMOS[o.d].c};stroke:${sel?'var(--ink)':'var(--surface)'}" stroke-width="2"/>`;
-    g+=`<text x="${lab[k].x}" y="${lab[k].y}" font-size="13" font-weight="${sel?700:400}" style="fill:${sel?'var(--ink)':'var(--ink-2)'};font-family:var(--f-poem);paint-order:stroke;stroke:var(--surface);stroke-width:3px">${esc(o.q.title)}</text>`;
-    g+=`<circle cx="${o.x}" cy="${o.y}" r="16" style="fill:transparent;cursor:pointer" data-id="${o.q.id}" tabindex="0" data-tip="<b>${esc(o.q.title)}</b> · ${esc(o.q.poet)}<br>지배 정서: ${EMOS[o.d].name} ${pct(V[k][o.d])}%${sel?'':`<br>「${esc(p.title)}」과의 유사도 ${pct(cosine(V[k],finalVec(p)))}%`}"/>`});
+    g+=`<text class="mlab" x="${lab[k].flip?lab[k].x+lab[k].w:lab[k].x}" y="${lab[k].y}" text-anchor="${lab[k].flip?'end':'start'}" font-size="13" font-weight="${sel?700:400}" style="fill:${sel?'var(--ink)':'var(--ink-2)'};font-family:var(--f-poem);paint-order:stroke;stroke:var(--surface);stroke-width:3px">${esc(o.q.title)}</text>`;
+    g+=`<circle cx="${o.x}" cy="${o.y}" r="16" style="fill:transparent;cursor:pointer" data-id="${o.q.id}" tabindex="0" data-tip="<b>${esc(o.q.title)}</b> · ${esc(o.q.poet)}<br>지배 정서: ${EMOS[o.d].name} ${PV[k][o.d]}%${sel?'':`<br>「${esc(p.title)}」과의 유사도 ${pct(cosine(V[k],finalVec(p)))}%`}"/>`;g+='</g>'});
   $('map').innerHTML=`<svg viewBox="0 0 ${Wd} ${H}" role="img" aria-label="시 감성 지도">${g}</svg>`;
   $('map').querySelectorAll('[data-id]').forEach(c=>{c.addEventListener('click',()=>select(c.dataset.id));c.addEventListener('keydown',e=>{if(e.key==='Enter')select(c.dataset.id)})});
   const used=[...new Set(pts.map(o=>o.d))].sort((a,b)=>a-b);
@@ -946,14 +1008,14 @@ function renderMap(p,recs){
   const load=u=>topIdx(u.map(Math.abs)).filter(i=>Math.abs(u[i])>.15).slice(0,4).map(i=>`<span class="ld"><i style="background:${EMOS[i].c}"></i>${EMOS[i].name} ${u[i]>0?'+':'−'}${Math.abs(u[i]).toFixed(2)}</span>`).join('');
   $('mapGuide').innerHTML=`<dt>가로축</dt><dd><b>왼쪽 ← ${ax.neg}</b> · <b>${ax.pos} → 오른쪽</b><br><span class="sub">주성분 1, 시들 사이 감정 차이의 ${pct(ratio[0])}%를 설명</span><div class="lds">${load(comps[0])}</div></dd>`+
     `<dt>세로축</dt><dd><b>아래 ↓ ${ay.neg}</b> · <b>${ay.pos} ↑ 위</b><br><span class="sub">주성분 2, 추가로 ${pct(ratio[1])}%를 설명</span><div class="lds">${load(comps[1])}</div></dd>`+
-    `<dt>읽는 법</dt><dd>점이 가까울수록 감정 구성이 비슷합니다. 점선 교차점은 ${POEMS.length}편의 평균 감정이고, 축 끝에 적힌 정서가 강한 시일수록 그쪽으로 놓입니다. 숫자는 각 정서가 축에 기여하는 정도(적재값)입니다. 가중치를 바꾸거나 시를 직접 입력하면 축도 다시 계산됩니다.</dd>`;
+    `<dt>읽는 법</dt><dd>점이 가까울수록 감정 구성이 비슷합니다. 점선 교차점은 ${POEMS.length}편의 평균 감정이고, 축 끝에 적힌 정서가 강한 시일수록 그쪽으로 놓입니다. 숫자는 각 정서가 축에 기여하는 정도(적재값)입니다. 가중치를 바꾸거나 시를 직접 입력하면 축도 다시 계산됩니다.${hideLabels?' 점끼리 이름이 겹쳐서 선택한 시의 이름만 항상 표시하고, 다른 점은 마우스를 올리거나 탭하면 이름이 보입니다.':''}</dd>`;
   bindTips($('map'));
 }
 function renderHeat(p){
   const ps=all();let h='<thead><tr><th></th>'+EMOS.map(e=>`<th><i style="background:${e.c}"></i>${e.name}</th>`).join('')+'</tr></thead><tbody>';
-  ps.forEach(q=>{const v=finalVec(q);h+=`<tr data-id="${q.id}" class="${q.id===p.id?'sel':''}"><th class="rowh" scope="row">${esc(q.title)}</th>`+
+  ps.forEach(q=>{const v=finalVec(q),pv=pctList(v);h+=`<tr data-id="${q.id}" class="${q.id===p.id?'sel':''}"><th class="rowh" scope="row">${esc(q.title)}</th>`+
     v.map((x,i)=>{const s=Math.min(100,Math.round(x/.45*100));const dark=s>55;
-      return `<td style="background:color-mix(in oklab,var(--seq) ${s}%,var(--surface));color:${dark?'#fff':'var(--ink-2)'}" data-tip="<b>${esc(q.title)}</b> · ${EMOS[i].name} ${pct(x)}%">${pct(x)}</td>`}).join('')+'</tr>'});
+      return `<td style="background:color-mix(in oklab,var(--seq) ${s}%,var(--surface));color:${dark?'#fff':'var(--ink-2)'}" data-tip="<b>${esc(q.title)}</b> · ${EMOS[i].name} ${pv[i]}%">${pv[i]}</td>`}).join('')+'</tr>'});
   $('heat').innerHTML=h+'</tbody>';
   $('heat').querySelectorAll('tbody tr').forEach(r=>r.onclick=()=>select(r.dataset.id));
   bindTips($('heat'));
@@ -998,7 +1060,8 @@ function blob(c,r,x,y,rad,col){const n=22,pts=[];for(let i=0;i<n;i++){const a=i/
 function paintArt(p,v){
   const cv=$('art'),c=cv.getContext('2d'),Wc=900,Hc=1200,r=rng(hashStr(p.title)+artSeed*7919);
   const E=Object.fromEntries(EMOS.map((e,i)=>[e.k,v[i]]));
-  const em=EMOS.map((e,i)=>({k:e.k,v:v[i],col:PIG[e.k]})).sort((a,b)=>b.v-a.v);
+  const pv=pctList(v);
+  const em=EMOS.map((e,i)=>({k:e.k,i,v:v[i],col:PIG[e.k]})).sort((a,b)=>b.v-a.v);
   const M=motifsOf(p);M.add('mountain');const rules=[];
   const hz=Hc*(.56+r()*.08);
   c.globalAlpha=1;c.fillStyle='#f2ede1';c.fillRect(0,0,Wc,Hc);
@@ -1006,7 +1069,7 @@ function paintArt(p,v){
   const sky=c.createLinearGradient(0,0,0,hz);sky.addColorStop(0,rgba(em[0].col,.30));sky.addColorStop(.7,rgba(em[1].col,.14));sky.addColorStop(1,'rgba(242,237,225,0)');
   c.fillStyle=sky;c.fillRect(0,0,Wc,hz);
   em.forEach(e=>{const n=Math.round(e.v*16);for(let b=0;b<n;b++)blob(c,r,r()*Wc,r()*Hc*.9,90+r()*220,e.col)});
-  rules.push(`색의 양 = 감정 비율 (${em.slice(0,3).filter(e=>e.v>0).map(e=>EMOS.find(x=>x.k===e.k).name).join(' > ')})`);
+  rules.push(em[0].v>0?`색의 양 = 감정 비율 (${em.slice(0,3).filter(e=>e.v>0).map(e=>EMOS.find(x=>x.k===e.k).name).join(' > ')})`:'감지된 시어가 없어 기본 색조로 그렸습니다');
   if(E.hope>.12){const g=c.createRadialGradient(Wc/2,hz,10,Wc/2,hz,Wc*.75);g.addColorStop(0,'rgba(255,226,170,.55)');g.addColorStop(1,'rgba(255,226,170,0)');c.fillStyle=g;c.fillRect(0,0,Wc,Hc);rules.push('희망·의지 → 지평선에서 번지는 빛')}
   if(M.has('star')){for(let i=0;i<70;i++){const x=r()*Wc,y=r()*hz*.75,s=r()*2.2+.6;c.fillStyle=`rgba(255,252,235,${.5+r()*.5})`;c.beginPath();c.arc(x,y,s,0,7);c.fill()}
     for(let i=0;i<4;i++){const x=80+r()*(Wc-160),y=60+r()*hz*.5;c.strokeStyle='rgba(255,250,225,.9)';c.lineWidth=1.5;c.beginPath();c.moveTo(x-12,y);c.lineTo(x+12,y);c.moveTo(x,y-12);c.lineTo(x,y+12);c.stroke()}}
@@ -1059,7 +1122,7 @@ function paintArt(p,v){
   c.font=`24px "Gowun Batang", serif`;c.fillStyle='rgba(250,246,236,.85)';const pn=p.poet;c.fillText(pn,70,Hc-52);
   const sw=c.measureText(pn).width;const sx0=70+sw+16,sy0=Hc-78;c.fillStyle='#b8332e';c.fillRect(sx0,sy0,34,34);c.fillStyle='#f6efe2';c.font=`22px "Song Myung", serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(p.title[0],sx0+17,sy0+18);c.textAlign='left';c.textBaseline='alphabetic';
   const names=[...M].map(k=>MOTIFS.find(m=>m.k===k).name);
-  $('artFacts').innerHTML=`<dt>색</dt><dd>${em.filter(e=>e.v>.04).slice(0,4).map(e=>`<span class="chip" style="margin:0 4px 4px 0"><i style="background:${PIG[e.k]}"></i>${EMOS.find(x=>x.k===e.k).name} ${pct(e.v)}%</span>`).join('')}</dd>`+
+  $('artFacts').innerHTML=`<dt>색</dt><dd>${em.filter(e=>e.v>.04).slice(0,4).map(e=>`<span class="chip" style="margin:0 4px 4px 0"><i style="background:${PIG[e.k]}"></i>${EMOS.find(x=>x.k===e.k).name} ${pv[e.i]}%</span>`).join('')}</dd>`+
     `<dt>소재</dt><dd>${names.join(', ')}</dd><dt>규칙</dt><dd>${rules.map(esc).join('<br>')}</dd><dt>글씨</dt><dd>핵심 구절을 세로로 썼습니다</dd>`;
 }
 const SCENE_KO={
@@ -1073,6 +1136,7 @@ const SCENE_KO={
   window:'밤에 홀로 성에 낀 유리창 앞에 선 아버지, 유리 너머로 반짝이는 물 먹은 별 하나, 날아가는 산새'
 };
 function buildPromptKo(p,v){
+  const pv=pctList(v);
   const t=topIdx(v).filter(i=>v[i]>.05).slice(0,3);
   const names=[...motifsOf(p)].map(k=>MOTIFS.find(m=>m.k===k).name);
   const scene=SCENE_KO[p.id]||`시에 나오는 소재(${names.join(', ')||'자연'})가 어우러진 서정적인 풍경`;
@@ -1080,7 +1144,7 @@ function buildPromptKo(p,v){
   return [`한국 시 「${p.title}」(${p.poet})의 정서를 담은 그림을 그려 주세요.`,
     `- 장면: ${scene}`,
     key?`- 핵심 구절: “${key}”`:'',
-    `- 정서: ${t.map(i=>`${EMOS[i].name} ${pct(v[i])}%`).join(', ')}. 가장 강한 정서인 ‘${EMOS[t[0]].name}’이 화면 전체의 색과 빛을 정하게 해 주세요.`,
+    t.length?`- 정서: ${t.map(i=>`${EMOS[i].name} ${pv[i]}%`).join(', ')}. 가장 강한 정서인 ‘${EMOS[t[0]].name}’이 화면 전체의 색과 빛을 정하게 해 주세요.`:'- 정서: 감정 사전과 일치하는 시어가 없어 특정 정서를 정하지 않았습니다.',
     names.length?`- 꼭 넣을 소재: ${names.join(', ')}`:'',
     `- 화풍: 한지 위에 그린 수묵 담채화, 절제된 색, 넉넉한 여백`,
     `- 세로 3:4 비율. 그림 안에 글자, 서명, 낙관은 넣지 마세요.`].filter(Boolean).join('\n');
@@ -1125,15 +1189,18 @@ $('genAI').onclick=()=>{
 };
 
 function render(){
-  const p=all().find(q=>q.id===selId)||POEMS[0];const v=finalVec(p);const recs=getRecs(p);
-  renderShelf();renderPoem(p);renderSummary(p,v,recs);renderRadar(p,v,recs[0]);renderFlow(p);renderSankey(p,v);renderImage(p,v);renderRecs(p,recs);renderMap(p,recs);renderHeat(p);
+  const p=all().find(q=>q.id===selId)||POEMS[0];const a=analyze(p);const v=a.vec;const recs=getRecs(p);
+  renderShelf();renderPoem(p);renderSummary(p,a,recs);renderLines(a);renderRadar(p,v,recs[0]);renderFlow(p,a);renderSankey(p,v);renderImage(p,v);renderRecs(p,recs);renderMap(p,recs);renderHeat(p);
 }
-function select(id){selId=id;hideTip();render()}
+function select(id){selId=id;hideTip();$('mineMsg').hidden=true;render()}
 
 $('w').addEventListener('input',e=>{W=e.target.value/100;$('wv').textContent=e.target.value+'%';render()});
-$('mine').addEventListener('submit',e=>{e.preventDefault();const text=$('mtext').value.trim();if(!text){$('mtext').focus();return}
+$('mtext').addEventListener('input',()=>{$('mineMsg').hidden=true});
+$('mine').addEventListener('submit',e=>{e.preventDefault();const text=$('mtext').value.trim();const msg=$('mineMsg');
+  if(!text){msg.textContent='분석할 시를 입력해 주세요. 빈 입력은 분석하지 않습니다.';msg.hidden=false;$('mtext').focus();return}
   const title=$('mtitle').value.trim()||'내가 입력한 시';
   custom={id:'custom',title,poet:'직접 입력',year:'',text,lex:lexAnalyze(text),cur:null};selId='custom';render();
+  if(sum(custom.lex.vec)>0)msg.hidden=true;else{msg.textContent='감지된 시어 없음: 감정 사전과 일치하는 시어가 없어 감정 비율과 추천을 계산하지 않았습니다.';msg.hidden=false}
   window.scrollTo({top:0,behavior:'auto'})});
 render();
 </script>
