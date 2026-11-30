@@ -156,3 +156,8 @@
 - 하지 않은 일: README 수정(다음 단계에서 사용자가 함), 해석·주제·검증 사례 작성.
 - 사용자가 직접 할 일: T-07 본문과 출처 대조, 실제 휴대폰에서 열어 보기, 배포 주소에서 콘솔 오류 확인.
 - 추가 수정(같은 날): 배포 주소(Pages)에서 콘솔을 확인하니 `favicon.ico` 404 오류가 1건 있어 `index.html`에 빈 아이콘(`<link rel="icon" href="data:,">`)을 넣음. 배포 주소에서 `notes/console_check.js`를 390px·1280px로 실행해 모두 통과.
+
+## 10단계 README 작성 (2026-11-30, Claude Code)
+
+- AI(Claude Code)가 한 일: 예시 앱 README를 모두 지우고 사용자 과제용 README를 새로 씀(6개 항목, 기능 목록, 파일 구조, 참고 문헌). 수록 작품 표와 감정 범주 표는 `index.html`의 `POEMS`·`EMOS`와 `notes/poems_source.md`에서 스크립트로 가져옴. 검증 사례 1~5는 `notes/validation_cases.md` 맨 위 "최종 검증 사례"에서 문장을 고치지 않고 옮김(스크립트로 원문과 일치 확인). 감정 사전 변경 내역은 `notes/lexicon_changes.md`를 요약함.
+- 하지 않은 일: 5항목 한계와 개선 방향 작성(`[작성필요]`로 비워 둠), 해석·검증 사례 수정. AI 도구 표에서 Claude(채팅) 행의 "검토·수정한 내용"은 기록이 없어 `[확인필요]`로 남김.
