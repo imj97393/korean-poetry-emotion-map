@@ -167,8 +167,9 @@ table.lines .none{color:var(--muted)}
 .stanzas .sn{font-weight:600;color:var(--ink-2);font-variant-numeric:tabular-nums}
 .stanzas .bar{display:flex;height:16px;border-radius:4px;overflow:hidden;background:var(--line);min-width:0}
 .stanzas .bar b{display:block;height:100%}
-.stanzas .dom{display:inline-flex;align-items:center;gap:6px;font-weight:600;min-width:0;flex-wrap:wrap}
-.stanzas .dom i{width:10px;height:10px;border-radius:3px;flex:none}
+.stanzas .dom{display:inline-flex;align-items:center;gap:2px 6px;font-weight:600;min-width:0;flex-wrap:wrap}
+.stanzas .dom .em{white-space:nowrap}
+.stanzas .dom .dot{margin-right:3px}
 .stanzas .none{color:var(--muted);font-weight:400}
 .stanzas .cnt{color:var(--muted);font-weight:400;font-size:12px;white-space:nowrap}
 .stanzas .detail{grid-column:2/-1;font-size:12px;color:var(--muted);margin-top:-6px;overflow-wrap:anywhere}
@@ -904,8 +905,9 @@ function renderStanzas(p,a){
     if(!s.total)return `<li><span class="sn">${s.no}연</span><span class="bar" role="img" aria-label="${s.no}연 감지 없음"></span><span class="dom"><span class="none">감지 없음</span>${cnt}</span></li>`;
     const bar=s.pct.map((x,i)=>x?`<b style="width:${x}%;background:${EMOS[i].c}" title="${EMOS[i].name} ${x}%"></b>`:'').join('');
     const detail=s.pct.map((x,i)=>x?`${EMOS[i].name} ${x}%`:'').filter(Boolean).join(' · ');
-    const d=EMOS[s.dom];
-    const dom=s.tie?'동률':`<i style="background:${d.c}"></i>${d.name} ${s.pct[s.dom]}%`;
+    const em=i=>`<span class="em"><span class="dot" style="color:${EMOS[i].c}" aria-hidden="true">●</span>${EMOS[i].name}</span>`;
+    const mx=Math.max(...s.counts);
+    const dom=s.tie?`<span class="em">동률:</span>${s.counts.map((x,i)=>x===mx?i:-1).filter(i=>i>=0).map(em).join('<span aria-hidden="true">·</span>')}`:`<span class="em">${em(s.dom)} ${s.pct[s.dom]}%</span>`;
     return `<li><span class="sn">${s.no}연</span><span class="bar" role="img" aria-label="${s.no}연 ${detail}">${bar}</span><span class="dom">${dom}${cnt}</span><span class="detail">${detail}</span></li>`;
   }).join('');
 }
