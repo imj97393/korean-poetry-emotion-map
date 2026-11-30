@@ -161,6 +161,17 @@ table.lines td.no{width:3.5em;text-align:center;font-variant-numeric:tabular-num
 table.lines td.tx{font-family:var(--f-poem);min-width:200px}
 table.lines td.emo .chip{margin:0 4px 4px 0;white-space:nowrap}
 table.lines .none{color:var(--muted)}
+/* F-15 연별 감정 흐름 */
+.stanzas{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.stanzas li{display:grid;grid-template-columns:3em minmax(0,1fr) minmax(0,9.5em);align-items:center;gap:10px;font-size:13px}
+.stanzas .sn{font-weight:600;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.stanzas .bar{display:flex;height:16px;border-radius:4px;overflow:hidden;background:var(--line);min-width:0}
+.stanzas .bar b{display:block;height:100%}
+.stanzas .dom{display:inline-flex;align-items:center;gap:6px;font-weight:600;min-width:0}
+.stanzas .dom i{width:10px;height:10px;border-radius:3px;flex:none}
+.stanzas .none{color:var(--muted);font-weight:400}
+.stanzas .detail{grid-column:2/-1;font-size:12px;color:var(--muted);margin-top:-6px;overflow-wrap:anywhere}
+@media (max-width:480px){.stanzas li{grid-template-columns:2.6em minmax(0,1fr)}.stanzas .dom{grid-column:2}}
 svg .pt .mlab{transition:opacity .12s}
 svg .pt.hide .mlab{opacity:0;pointer-events:none}
 svg .pt.hide:hover .mlab,svg .pt.hide:focus-within .mlab{opacity:1}
@@ -240,6 +251,11 @@ footer{font-size:12px;color:var(--muted);border-top:1px solid var(--line);paddin
       <section class="sheet" id="linesSec">
         <div class="sec-h"><h3>행별 감정</h3><p>행마다 감지된 시어와 감정 (표가 좁으면 표 안에서 좌우로 넘기세요)</p></div>
         <div class="tbl-scroll" tabindex="0" role="region" aria-label="행별 감정 표"><table class="lines" id="lines"></table></div>
+      </section>
+
+      <section class="sheet" id="stanzaSec">
+        <div class="sec-h"><h3>연별 감정 흐름</h3><p>시의 연이 바뀔 때 감정이 어떻게 이동하는지 보여 줍니다 (연마다 행별 시어 수를 합친 비율)</p></div>
+        <ol class="stanzas" id="stanzas"></ol>
       </section>
 
       <section class="grid2">
@@ -866,6 +882,29 @@ function renderLines(a){
     return `<tr><td class="no">${l.no}</td><td class="tx">${esc(l.text)}</td><td>${l.hits.length?esc(l.hits.join(', ')):'<span class="none">—</span>'}</td><td class="emo">${emo||'<span class="none">감지 없음</span>'}</td></tr>`}).join('');
   $('lines').innerHTML=`<thead><tr><th scope="col">행 번호</th><th scope="col">행</th><th scope="col">감지 시어</th><th scope="col">감정</th></tr></thead><tbody>${rows}</tbody>`;
 }
+/* F-15 연별 감정 흐름: 원문의 빈 줄로 연 크기를 구하고, analyze()의 lines counts를 연마다 합친다 */
+function stanzaStats(p,a){
+  const sizes=[];let n=0;
+  p.text.split('\n').map(s=>s.trim()).forEach(t=>{if(t)n++;else if(n){sizes.push(n);n=0}});
+  if(n)sizes.push(n);
+  let k=0;
+  return sizes.map((sz,j)=>{
+    const c=Array(EMO_N).fill(0);
+    a.lines.slice(k,k+sz).forEach(l=>l.counts.forEach((x,i)=>c[i]+=x));k+=sz;
+    const pv=pctList(c);const tot=sum(c);
+    return {no:j+1,counts:c,pct:pv,total:tot,dom:tot?topIdx(c)[0]:-1};
+  });
+}
+function renderStanzas(p,a){
+  const S=stanzaStats(p,a);
+  $('stanzas').innerHTML=S.map(s=>{
+    if(!s.total)return `<li><span class="sn">${s.no}연</span><span class="bar" role="img" aria-label="${s.no}연 감지 없음"></span><span class="dom none">감지 없음</span></li>`;
+    const bar=s.pct.map((x,i)=>x?`<b style="width:${x}%;background:${EMOS[i].c}" title="${EMOS[i].name} ${x}%"></b>`:'').join('');
+    const detail=s.pct.map((x,i)=>x?`${EMOS[i].name} ${x}%`:'').filter(Boolean).join(' · ');
+    const d=EMOS[s.dom];
+    return `<li><span class="sn">${s.no}연</span><span class="bar" role="img" aria-label="${s.no}연 ${detail}">${bar}</span><span class="dom"><i style="background:${d.c}"></i>${d.name} ${s.pct[s.dom]}%</span><span class="detail">${detail}</span></li>`;
+  }).join('');
+}
 function renderRadar(p,v,rec){
   const S=380,cx=S/2,cy=S/2+4,R=128,n=EMO_N;
   const b=rec?finalVec(rec.p):null;const pv=pctList(v),pb=b?pctList(b):null;
@@ -1196,7 +1235,7 @@ $('genAI').onclick=()=>{
 
 function render(){
   const p=all().find(q=>q.id===selId)||POEMS[0];const a=analyze(p);const v=a.vec;const recs=getRecs(p);
-  renderShelf();renderPoem(p);renderSummary(p,a,recs);renderLines(a);renderRadar(p,v,recs[0]);renderFlow(p,a);renderSankey(p,v);renderImage(p,v);renderRecs(p,recs);renderMap(p,recs);renderHeat(p);
+  renderShelf();renderPoem(p);renderSummary(p,a,recs);renderLines(a);renderStanzas(p,a);renderRadar(p,v,recs[0]);renderFlow(p,a);renderSankey(p,v);renderImage(p,v);renderRecs(p,recs);renderMap(p,recs);renderHeat(p);
 }
 function select(id){selId=id;hideTip();$('mineMsg').hidden=true;render()}
 
